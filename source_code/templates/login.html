@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+<!--
+    login.html — User Login Page
+    Extends base.html. Contains:
+      - Login form (username + password)
+      - Redirect to dashboard on success (handled by Flask)
+      - Link to registration page
+-->
+
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<section class="auth-wrapper" id="login-section">
+    <div class="auth-card" id="login-card">
+
+        <!-- ── Card Header ─────────────────────────────────── -->
+        <div class="auth-header">
+            <span class="auth-icon" aria-hidden="true"><i data-lucide="key"></i></span>
+            <h1 class="auth-title">
+                <span class="accent">Secure</span> Login
+            </h1>
+            <p class="auth-subtitle">// Enter your credentials to access the system</p>
+        </div>
+
+        <!-- ── Login Form ──────────────────────────────────── -->
+        <!--
+            Method POST sends credentials to the /login Flask route.
+            Flask retrieves the salt from the DB, recomputes the hash,
+            and compares it with the stored hash using secrets.compare_digest.
+        -->
+        <form
+            class="auth-form"
+            id="login-form"
+            method="POST"
+            action="{{ url_for('login') }}"
+            novalidate
+        >
+            <!-- ─ Username ─ -->
+            <div class="form-group" id="group-login-username">
+                <label class="form-label" for="username">Username</label>
+                <div class="input-icon-wrap no-icon">
+                    <input
+                        class="form-input"
+                        type="text"
+                        id="username"
+                        name="username"
+                        placeholder="your_username"
+                        autocomplete="username"
+                        required
+                        spellcheck="false"
+                        maxlength="64"
+                    />
+                </div>
+            </div>
+
+            <!-- ─ Password ─ -->
+            <div class="form-group" id="group-login-password">
+                <label class="form-label" for="password">Password</label>
+                <div class="input-icon-wrap">
+                    <input
+                        class="form-input"
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="••••••••••••"
+                        autocomplete="current-password"
+                        required
+                    />
+                    <button type="button" class="password-toggle" onclick="togglePassword('password', this)" aria-label="Toggle password visibility">
+                        <i data-lucide="eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ─ Submit ─ -->
+            <button
+                class="btn btn--primary btn--submit"
+                type="submit"
+                id="login-submit-btn"
+            >
+                Login →
+                <div class="spinner"></div>
+            </button>
+
+        </form><!-- /#login-form -->
+
+        <!-- Hint about what happens on success -->
+        <p class="auth-subtitle text-center mt-2" style="font-size:0.78rem;">
+            ⚡ Hashes are verified with PBKDF2-HMAC-SHA256 + pepper
+        </p>
+
+        <!-- Redirect to register -->
+        <p class="auth-redirect">
+            Don't have an account?
+            <a href="{{ url_for('register') }}" id="goto-register-link">Register here</a>
+        </p>
+
+    </div><!-- /.auth-card -->
+</section>
+{% endblock %}
+
+{% block scripts %}
+<!--
+    The password_meter.js checks for #password on DOMContentLoaded.
+    On login.html there is no strength bar HTML, so the meter skips gracefully.
+    We load it anyway so there's no missing-resource error if the browser cached it.
+-->
+<script src="{{ url_for('static', filename='js/password_meter.js') }}"></script>
+<script>
+document.getElementById('login-form').addEventListener('submit', function() {
+    document.getElementById('login-submit-btn').classList.add('loading');
+});
+
+    function togglePassword(inputId, btn) {
+        const input = document.getElementById(inputId);
+        // Find the icon element whether it's an <i> (before lucide runs)
+        // or an <svg> (after lucide.createIcons replaced it).
+        let icon = btn.querySelector('[data-lucide]');
+        if (!icon) {
+            // Fallback: try to find any <svg> or <i> inside the button
+            icon = btn.querySelector('svg, i');
+        }
+
+        if (input.type === 'password') {
+            input.type = 'text';
+            if (icon) icon.setAttribute('data-lucide', 'eye-off');
+        } else {
+            input.type = 'password';
+            if (icon) icon.setAttribute('data-lucide', 'eye');
+        }
+
+        // Re-create lucide icons so the changed data-lucide takes effect.
+        if (window.lucide && typeof lucide.createIcons === 'function') {
+            lucide.createIcons();
+        }
+    }
+</script>
+{% endblock %}

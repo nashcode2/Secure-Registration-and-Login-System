@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<!--
+    base.html — Pro Max Master Layout
+    All other pages extend this file.
+    Contains: matrix rain canvas, meta tags, Google Fonts,
+              animated grid, navbar, flash messages, footer.
+-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Secure Registration and Login System — Cybersecurity Project by Napuli, Cosgafa, Hechanova" />
+    <meta name="author" content="Napuli, Cosgafa, Hechanova" />
+    <title>{% block title %}SecureAuth{% endblock %} | CyberSec Project</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <!-- Main stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <!-- ── CRT Scanlines ────────────────────────────────────────────── -->
+    <div class="scanlines" aria-hidden="true"></div>
+
+    <!-- ── Matrix Rain Canvas ───────────────────────────────────────── -->
+    <!--
+        A <canvas> element drawn by the inline script below.
+        Creates the iconic falling-character matrix rain effect.
+        aria-hidden so screen readers ignore it.
+    -->
+    <canvas id="matrix-canvas" aria-hidden="true"></canvas>
+
+    <!-- Subtle grid overlay -->
+    <div class="grid-bg" aria-hidden="true"></div>
+
+    <!-- Radial vignette to focus attention on the centre -->
+    <div class="vignette" aria-hidden="true"></div>
+
+    <!-- ── Navigation Bar ──────────────────────────────────────────── -->
+    <nav class="navbar" role="navigation" aria-label="Main navigation">
+        <div class="nav-inner">
+
+            <!-- Brand / logo -->
+            <a href="{{ url_for('index') }}" class="nav-brand" id="nav-brand-link">
+                <span class="brand-icon" aria-hidden="true">⬡</span>
+                <span class="brand-text">SECURE<span class="accent">AUTH</span></span>
+            </a>
+
+            <!-- Navigation links -->
+            <ul class="nav-links" id="nav-links-list">
+                <!-- DB Viewer — always visible for demo/presentation -->
+                <li>
+                    <a href="{{ url_for('db_viewer') }}" class="nav-link nav-db-link" id="nav-db-link">
+                        🗄️ DB Viewer
+                    </a>
+                </li>
+
+                {% if session.get('username') %}
+                    <!-- Logged-in state -->
+                    <li>
+                        <a href="{{ url_for('dashboard') }}" class="nav-link" id="nav-dashboard-link">
+                            Dashboard
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('logout') }}" class="nav-link nav-logout" id="nav-logout-link">
+                            Logout
+                        </a>
+                    </li>
+                {% else %}
+                    <!-- Logged-out state -->
+                    <li>
+                        <a href="{{ url_for('login') }}" class="nav-link" id="nav-login-link">
+                            Login
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('register') }}" class="nav-link nav-register-btn" id="nav-register-link">
+                            Register
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+
+    <!-- ── Toast Notifications ──────────────────────────────────────────── -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="toast-container" role="alert" aria-live="polite">
+                {% for category, message in messages %}
+                    <div class="toast {{ category }}">
+                        <span class="flash-icon">
+                            {% if category == 'success' %}✔{% else %}✖{% endif %}
+                        </span>
+                        <span class="flash-text">{{ message }}</span>
+                        <button class="flash-close" onclick="this.parentElement.remove()" aria-label="Dismiss">×</button>
+                    </div>
+                {% endfor %}
+            </div>
+            <script>
+                setTimeout(() => {
+                    const toasts = document.querySelectorAll('.toast');
+                    toasts.forEach(toast => {
+                        // The CSS animation takes 0.4s to fade out at 4.6s
+                        setTimeout(() => toast.remove(), 5000); 
+                    });
+                }, 100);
+            </script>
+        {% endif %}
+    {% endwith %}
+
+    <!-- ── Main Content ─────────────────────────────────────────────── -->
+    <main class="main-content" id="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- ── Footer ───────────────────────────────────────────────────── -->
+    <footer class="footer" role="contentinfo">
+        <p class="footer-text">
+            <span class="accent">SecureAuth</span> &mdash; Cybersecurity Final Project &mdash;
+            Napuli &bull; Cosgafa &bull; Hechanova
+        </p>
+        <p class="footer-sub">
+            PBKDF2-HMAC-SHA256 &bull; 310,000 iterations &bull; Salt + Pepper &bull; No plain-text storage
+        </p>
+    </footer>
+
+    <!-- ── Matrix Rain Script ──────────────────────────────────────── -->
+    <!--
+        Pure canvas matrix rain: randomly places katakana / latin characters
+        in columns, each falling at a randomised speed. The green phosphor
+        trail fades to black giving the iconic "digital rain" look.
+    -->
+    <script>
+    (function () {
+        const canvas = document.getElementById('matrix-canvas');
+        const ctx    = canvas.getContext('2d');
+
+        // Characters used in the rain (katakana + digits)
+        const CHARS = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789ABCDEF';
+        const FONT_SIZE = 14;
+        let cols, drops;
+
+        function resize() {
+            canvas.width  = window.innerWidth;
+            canvas.height = window.innerHeight;
+            cols  = Math.floor(canvas.width / FONT_SIZE);
+            drops = Array.from({ length: cols }, () => Math.random() * -100);
+        }
+
+        function draw() {
+            // Translucent black overlay creates the fade/trail effect
+            ctx.fillStyle = 'rgba(2, 8, 16, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.font = FONT_SIZE + 'px "Share Tech Mono", monospace';
+
+            for (let i = 0; i < cols; i++) {
+                const char = CHARS[Math.floor(Math.random() * CHARS.length)];
+                const x    = i * FONT_SIZE;
+                const y    = drops[i] * FONT_SIZE;
+
+                // Head character is bright white/cyan, trail is cyan/purple
+                if (drops[i] * FONT_SIZE < canvas.height * 0.05) {
+                    ctx.fillStyle = '#ffffff';
+                } else {
+                    // Vary brightness for depth
+                    const alpha = 0.5 + Math.random() * 0.5;
+                    ctx.fillStyle = Math.random() > 0.8 ? `rgba(167, 139, 250, ${alpha})` : `rgba(0, 255, 255, ${alpha})`;
+                }
+                ctx.fillText(char, x, y);
+
+                // Reset column to top when it reaches the bottom (randomised)
+                if (y > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i] += 0.5 + Math.random() * 0.5;
+            }
+        }
+
+        resize();
+        window.addEventListener('resize', resize);
+        setInterval(draw, 40); // ~25 fps for smooth but light effect
+    })();
+    </script>
+
+    <!-- Page-specific scripts -->
+    {% block scripts %}{% endblock %}
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

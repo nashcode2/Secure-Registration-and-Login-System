@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+<!--
+    index.html — Landing / Home page (Pro Max Edition)
+    Features: animated hero badge, stats row, glitch title,
+              feature cards with holographic shimmer.
+-->
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<section class="hero-section" id="hero">
+
+    <!-- Floating glow orbs (decorative) -->
+    <div class="hero-orb hero-orb--1" aria-hidden="true"></div>
+    <div class="hero-orb hero-orb--2" aria-hidden="true"></div>
+    <div class="hero-orb hero-orb--3" aria-hidden="true"></div>
+
+    <!-- Rotating hex rings -->
+    <div class="hero-hex-ring" aria-hidden="true">
+        <div class="hex-ring hex-ring--1"></div>
+        <div class="hex-ring hex-ring--2"></div>
+        <div class="hex-ring hex-ring--3"></div>
+    </div>
+
+    <!-- ── Hero Content ──────────────────────────────────────────── -->
+    <div class="hero-content" id="hero-content">
+
+        <!-- Animated status badge -->
+        <div class="hero-badge" id="hero-badge">
+            <span class="hero-badge-dot" aria-hidden="true"></span>
+            Cybersecurity Final Project — Napuli · Cosgafa · Hechanova
+        </div>
+
+        <!-- Main title -->
+        <h1 class="hero-title" id="hero-title">
+            <span class="accent">SECURE</span>AUTH
+            <span class="hero-cursor" aria-hidden="true">_</span>
+        </h1>
+
+        <!-- Subtitle -->
+        <p class="hero-subtitle" id="hero-subtitle" style="min-height: 56px;">
+        </p>
+
+        <!-- CTA buttons -->
+        <div class="hero-actions" id="hero-actions">
+            <a href="{{ url_for('register') }}" class="btn btn--primary" id="hero-register-btn">
+                <i data-lucide="zap" style="width: 18px; height: 18px; margin-right: 0.5rem; display: inline-block; vertical-align: text-bottom;"></i> Register Now
+            </a>
+            <a href="{{ url_for('login') }}" class="btn btn--outline" id="hero-login-btn">
+                Login <i data-lucide="arrow-right" style="width: 18px; height: 18px; margin-left: 0.5rem; display: inline-block; vertical-align: text-bottom;"></i>
+            </a>
+            <a href="{{ url_for('db_viewer') }}" class="btn btn--outline" style="border-color: rgba(255,214,10,0.3); color: var(--yellow);" id="hero-db-btn">
+                <i data-lucide="server" style="width: 18px; height: 18px; margin-right: 0.5rem; display: inline-block; vertical-align: text-bottom;"></i> View Database
+            </a>
+        </div>
+
+        <!-- Stats row -->
+        <div class="hero-stats" id="hero-stats">
+            <div class="hero-stat" id="stat-iterations">
+                <span class="hero-stat-value">310K</span>
+                <span class="hero-stat-label">Hash Iterations</span>
+            </div>
+            <div class="hero-stat" id="stat-salt">
+                <span class="hero-stat-value">256</span>
+                <span class="hero-stat-label">Bit Random Salt</span>
+            </div>
+            <div class="hero-stat" id="stat-rules">
+                <span class="hero-stat-value">5</span>
+                <span class="hero-stat-label">Password Rules</span>
+            </div>
+            <div class="hero-stat" id="stat-layers">
+                <span class="hero-stat-value">3</span>
+                <span class="hero-stat-label">Security Layers</span>
+            </div>
+        </div>
+
+    </div><!-- /.hero-content -->
+
+    <!-- ── Feature Cards ─────────────────────────────────────────── -->
+    <div class="feature-grid" id="feature-grid">
+
+        <article class="feature-card" id="feature-hashing">
+            <span class="feature-icon" aria-hidden="true"><i data-lucide="lock"></i></span>
+            <h2 class="feature-title">PBKDF2-SHA256</h2>
+            <p class="feature-desc">
+                Passwords hashed with 310,000 iterations — computationally
+                expensive to brute-force even with modern GPUs.
+            </p>
+        </article>
+
+        <article class="feature-card" id="feature-salt">
+            <span class="feature-icon" aria-hidden="true"><i data-lucide="database"></i></span>
+            <h2 class="feature-title">Unique Salt</h2>
+            <p class="feature-desc">
+                Every account gets a cryptographically random 256-bit salt,
+                eliminating rainbow-table and pre-computation attacks.
+            </p>
+        </article>
+
+        <article class="feature-card" id="feature-pepper">
+            <span class="feature-icon" aria-hidden="true"><i data-lucide="shield-alert"></i></span>
+            <h2 class="feature-title">Server Pepper</h2>
+            <p class="feature-desc">
+                A secret pepper is mixed in before hashing and
+                <strong>never stored in the database</strong> — extra protection
+                even if the DB is leaked.
+            </p>
+        </article>
+
+        <article class="feature-card" id="feature-strength">
+            <span class="feature-icon" aria-hidden="true"><i data-lucide="activity"></i></span>
+            <h2 class="feature-title">Strength Meter</h2>
+            <p class="feature-desc">
+                Real-time password strength analysis with a 5-rule checklist
+                and server-side enforcement of minimum complexity.
+            </p>
+        </article>
+
+    </div><!-- /.feature-grid -->
+
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const subtitle = document.getElementById('hero-subtitle');
+    const text = "A hardened registration & login system built with PBKDF2-HMAC-SHA256, per-user random salts, and a server-side pepper — credentials never stored in plain text.";
+    subtitle.innerHTML = '';
+    let i = 0;
+    function typeWriter() {
+        if (i < text.length) {
+            subtitle.innerHTML += text.charAt(i);
+            i++;
+            setTimeout(typeWriter, 25);
+        } else {
+            subtitle.innerHTML = subtitle.innerHTML.replace('PBKDF2-HMAC-SHA256', '<span class="accent">PBKDF2-HMAC-SHA256</span>');
+        }
+    }
+    setTimeout(typeWriter, 500);
+});
+</script>
+{% endblock %}
