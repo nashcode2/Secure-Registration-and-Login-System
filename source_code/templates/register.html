@@ -32,7 +32,7 @@
                     Username
                     <span id="username-status" style="margin-left: 10px; font-size: 0.8rem; font-weight: bold;"></span>
                 </label>
-                <div class="input-icon-wrap" style="position: relative;">
+                <div class="input-icon-wrap has-left-icon">
                     <input class="form-input" type="text" id="username" name="username"
                         placeholder="choose_your_username" autocomplete="username" required spellcheck="false"
                         maxlength="64" />
@@ -45,11 +45,11 @@
                 <label class="form-label" for="password">
                     Password
                 </label>
-                <div class="input-icon-wrap" style="position: relative;">
+                <div class="input-icon-wrap has-left-icon">
                     <input class="form-input" type="password" id="password" name="password"
-                        placeholder="create a strong password" autocomplete="new-password" required style="padding-right: 2.5rem;" />
+                        placeholder="create a strong password" autocomplete="new-password" required />
                     <span class="input-icon" aria-hidden="true"><i data-lucide="key"></i></span>
-                    <button type="button" class="password-toggle" onclick="togglePassword('password', this)" aria-label="Toggle password visibility" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--clr-text-muted); cursor: pointer; z-index: 10;">
+                    <button type="button" class="password-toggle" onclick="togglePassword('password', this)" aria-label="Toggle password visibility">
                         <i data-lucide="eye"></i>
                     </button>
                 </div>
@@ -103,11 +103,11 @@
                 <label class="form-label" for="confirm_password">
                     Confirm Password
                 </label>
-                <div class="input-icon-wrap" style="position: relative;">
+                <div class="input-icon-wrap has-left-icon">
                     <input class="form-input" type="password" id="confirm_password" name="confirm_password"
-                        placeholder="re-enter your password" autocomplete="new-password" required style="padding-right: 2.5rem;" />
+                        placeholder="re-enter your password" autocomplete="new-password" required />
                     <span class="input-icon" aria-hidden="true"><i data-lucide="check"></i></span>
-                    <button type="button" class="password-toggle" onclick="togglePassword('confirm_password', this)" aria-label="Toggle password visibility" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--clr-text-muted); cursor: pointer; z-index: 10;">
+                    <button type="button" class="password-toggle" onclick="togglePassword('confirm_password', this)" aria-label="Toggle password visibility">
                         <i data-lucide="eye"></i>
                     </button>
                 </div>
