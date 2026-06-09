@@ -1,0 +1,347 @@
+{% extends "base.html" %}
+<!--
+    db_viewer.html — Live Database Viewer
+    ======================================
+    Educational page that displays the raw contents of the users table.
+    Demonstrates that:
+      ✔ Passwords are NEVER stored in plain text
+      ✔ Each user has a unique random salt
+      ✔ Only the hash and salt are persisted (never the pepper)
+
+    NOTE: This page exists for the cybersecurity project demo only.
+    In a real production system this route would be removed or
+    placed behind admin authentication.
+-->
+
+{% block title %}DB Viewer{% endblock %}
+
+{% block content %}
+<section class="dashboard-wrapper" id="db-viewer-section">
+
+    <!-- ── Page Header ─────────────────────────────────────────────── -->
+    <div class="dashboard-banner" id="db-banner" style="margin-bottom:1.5rem;">
+        <div class="dashboard-avatar" aria-hidden="true"><i data-lucide="server" style="width: 32px; height: 32px;"></i></div>
+        <div class="dashboard-info">
+            <p class="dashboard-greeting"> SQLite — users table</p>
+            <div class="dashboard-username" id="db-page-title">Database Viewer</div>
+            <div class="dashboard-status">
+                <span class="status-dot" aria-hidden="true"></span>
+                {% if users %}
+                    {{ users|length }} record{{ 's' if users|length != 1 }} found
+                {% else %}
+                    No records yet — register an account first
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Nav back to home -->
+        <a href="{{ url_for('index') }}" class="btn btn--outline" id="db-back-btn">
+            ← Home
+        </a>
+    </div>
+
+    <!-- ── Proof-of-Security Callout ───────────────────────────────── -->
+    <!--
+        This box highlights the key security proof that this table provides:
+        the password column does NOT exist.
+    -->
+    <div class="security-callout" id="security-callout">
+        <div class="callout-row">
+            <span class="callout-icon">✔</span>
+            <div>
+                <strong>No plain-text passwords stored</strong> — the
+                <code>password</code> column does not exist in this table.
+            </div>
+        </div>
+        <div class="callout-row">
+            <span class="callout-icon">✔</span>
+            <div>
+                <strong>Unique salt per user</strong> — even if two users had the same
+                password, their hashes would be completely different.
+            </div>
+        </div>
+        <div class="callout-row">
+            <span class="callout-icon">✔</span>
+            <div>
+                <strong>Pepper is absent</strong> — the pepper lives only in
+                <code>app.py</code> and is never written to the database.
+            </div>
+        </div>
+    </div>
+
+    <!-- ── DB Table ────────────────────────────────────────────────── -->
+    {% if users %}
+    <p class="section-title" id="table-section-title">Stored Records</p>
+
+    <!--
+        The table shows exactly what is stored in SQLite:
+          • id            — auto-increment primary key
+          • username      — the account name chosen at registration
+          • password_hash — PBKDF2-HMAC-SHA256 output (hex string, 64 chars)
+          • salt          — unique random salt (hex string, 64 chars)
+        Notice: there is NO password column.
+    -->
+    <div class="db-table-wrap" id="db-table-wrap">
+        <table class="security-table db-table" id="db-table">
+            <thead>
+                <tr>
+                    <th scope="col" style="width:50px;">#</th>
+                    <th scope="col">Username</th>
+                    <th scope="col">Password Hash
+                        <span class="col-hint">(PBKDF2-HMAC-SHA256 · 310k iterations)</span>
+                    </th>
+                    <th scope="col">Salt
+                        <span class="col-hint">(256-bit random · unique per user)</span>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr id="db-row-{{ user.id }}">
+                    <!-- ID -->
+                    <td class="db-id">{{ user.id }}</td>
+
+                    <!-- Username — readable, shown in accent colour -->
+                    <td class="db-username">
+                        <span class="accent">{{ user.username }}</span>
+                    </td>
+
+                    <!-- Password Hash — long hex, truncated visually with full text on hover -->
+                    <td class="db-hash">
+                        <div class="hex-cell" title="{{ user.password_hash }}">
+                            <span class="hex-prefix">{{ user.password_hash[:16] }}</span><!--
+                         --><span class="hex-mid">{{ user.password_hash[16:48] }}</span><!--
+                         --><span class="hex-suffix">…{{ user.password_hash[-8:] }}</span>
+                        </div>
+                        <button
+                            class="copy-btn"
+                            onclick="copyToClipboard('{{ user.password_hash }}', this)"
+                            title="Copy full hash"
+                            id="copy-hash-{{ user.id }}"
+                        ><i data-lucide="copy" style="width: 14px; height: 14px; display: inline-block; vertical-align: text-bottom;"></i> Copy</button>
+                    </td>
+
+                    <!-- Salt — also a long hex, same truncation pattern -->
+                    <td class="db-salt">
+                        <div class="hex-cell" title="{{ user.salt }}">
+                            <span class="hex-prefix">{{ user.salt[:16] }}</span><!--
+                         --><span class="hex-mid">{{ user.salt[16:48] }}</span><!--
+                         --><span class="hex-suffix">…{{ user.salt[-8:] }}</span>
+                        </div>
+                        <button
+                            class="copy-btn"
+                            onclick="copyToClipboard('{{ user.salt }}', this)"
+                            title="Copy full salt"
+                            id="copy-salt-{{ user.id }}"
+                        ><i data-lucide="copy" style="width: 14px; height: 14px; display: inline-block; vertical-align: text-bottom;"></i> Copy</button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div><!-- /.db-table-wrap -->
+
+    {% else %}
+    <!-- Empty-state shown when no users have registered yet -->
+    <div class="empty-state" id="empty-state">
+        <div class="empty-icon" aria-hidden="true"><i data-lucide="inbox" style="width: 48px; height: 48px;"></i></div>
+        <p class="empty-title">No users registered yet</p>
+        <p class="empty-sub">
+            Go to <a href="{{ url_for('register') }}">Register</a> and create an account —
+            then come back here to see how the data is stored.
+        </p>
+    </div>
+    {% endif %}
+
+    <!-- ── Schema Info ──────────────────────────────────────────────── -->
+    <p class="section-title" id="schema-section-title" style="margin-top:2rem;">Table Schema</p>
+    <div class="db-table-wrap">
+        <table class="security-table" id="schema-table">
+            <thead>
+                <tr>
+                    <th>Column</th>
+                    <th>Type</th>
+                    <th>Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>id</code></td>
+                    <td><span class="badge badge--blue">INTEGER</span></td>
+                    <td>Auto-increment primary key</td>
+                </tr>
+                <tr>
+                    <td><code>username</code></td>
+                    <td><span class="badge badge--blue">TEXT</span></td>
+                    <td>Unique login identifier — stored as-is</td>
+                </tr>
+                <tr>
+                    <td><code>password_hash</code></td>
+                    <td><span class="badge badge--blue">TEXT</span></td>
+                    <td>Hex-encoded PBKDF2-HMAC-SHA256 output (64 chars)</td>
+                </tr>
+                <tr>
+                    <td><code>salt</code></td>
+                    <td><span class="badge badge--blue">TEXT</span></td>
+                    <td>Hex-encoded random salt via <code>secrets.token_hex(32)</code> (64 chars)</td>
+                </tr>
+                <tr style="opacity:0.45;">
+                    <td><code>password</code></td>
+                    <td>—</td>
+                    <td>❌ Does NOT exist — plain text is never stored</td>
+                </tr>
+                <tr style="opacity:0.45;">
+                    <td><code>pepper</code></td>
+                    <td>—</td>
+                    <td>❌ Does NOT exist — pepper lives only in app.py</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+/**
+ * copyToClipboard(text, btn)
+ * Copies the given text to the clipboard and briefly changes the
+ * button label to "Copied!" as visual feedback.
+ */
+function copyToClipboard(text, btn) {
+    navigator.clipboard.writeText(text).then(() => {
+        const original = btn.innerHTML;
+        btn.innerHTML = '<i data-lucide="check" style="width: 14px; height: 14px; display: inline-block; vertical-align: text-bottom;"></i> Copied!';
+        lucide.createIcons();
+        btn.style.color = 'var(--clr-success)';
+        setTimeout(() => {
+            btn.innerHTML = original;
+            lucide.createIcons();
+            btn.style.color = '';
+        }, 2000);
+    });
+}
+</script>
+
+<style>
+/* ── DB Viewer-specific styles ───────────────────────────────────── */
+
+/* Security callout box */
+.security-callout {
+    background: rgba(0, 230, 118, 0.05);
+    border: 1px solid rgba(0, 230, 118, 0.25);
+    border-radius: var(--radius-lg);
+    padding: 1.3rem 1.5rem;
+    margin-bottom: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+.callout-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    font-size: 0.88rem;
+    color: var(--clr-text);
+}
+.callout-icon {
+    color: var(--clr-success);
+    font-size: 1rem;
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+.callout-row strong { color: var(--clr-success); }
+.callout-row code {
+    font-family: var(--font-mono);
+    background: rgba(0,255,255,0.08);
+    color: var(--clr-accent);
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+    font-size: 0.82rem;
+}
+
+/* Scrollable table wrapper */
+.db-table-wrap {
+    overflow-x: auto;
+    border-radius: var(--radius-lg);
+    margin-bottom: 1.5rem;
+}
+.db-table { min-width: 800px; }
+
+/* Column hints */
+.col-hint {
+    display: block;
+    font-size: 0.68rem;
+    font-weight: 400;
+    letter-spacing: 0.5px;
+    color: var(--clr-text-muted);
+    text-transform: none;
+    margin-top: 2px;
+}
+
+/* Hex cell layout */
+.hex-cell {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--clr-text-muted);
+    word-break: break-all;
+    line-height: 1.5;
+    margin-bottom: 0.4rem;
+}
+.hex-prefix { color: var(--clr-accent); }
+.hex-mid    { color: var(--clr-text-muted); }
+.hex-suffix { color: var(--clr-accent); opacity: 0.6; }
+
+/* Copy button */
+.copy-btn {
+    background: none;
+    border: 1px solid var(--clr-border);
+    color: var(--clr-text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: color var(--transition), border-color var(--transition);
+}
+.copy-btn:hover {
+    color: var(--clr-accent);
+    border-color: var(--clr-accent);
+}
+
+/* ID column */
+.db-id { color: var(--clr-text-muted); font-size: 0.85rem; text-align: center; }
+
+/* Username */
+.db-username { font-size: 0.95rem; }
+
+/* Empty state */
+.empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: var(--clr-bg-card);
+    border: 1px dashed var(--clr-border);
+    border-radius: var(--radius-lg);
+    margin-bottom: 2rem;
+}
+.empty-icon { font-size: 3rem; margin-bottom: 1rem; }
+.empty-title {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    color: var(--clr-text-muted);
+    margin-bottom: 0.5rem;
+}
+.empty-sub { font-size: 0.88rem; color: var(--clr-text-muted); }
+.empty-sub a { color: var(--clr-accent); }
+
+code {
+    font-family: var(--font-mono);
+    background: rgba(0,255,255,0.07);
+    color: var(--clr-accent);
+    padding: 0.15rem 0.45rem;
+    border-radius: 4px;
+    font-size: 0.82rem;
+}
+</style>
+{% endblock %}

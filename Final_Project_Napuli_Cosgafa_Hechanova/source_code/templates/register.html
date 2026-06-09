@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+<!--
+    register.html — User Registration Page (Pro Max Edition)
+    Features: animated gradient border card, icon inputs,
+              2-column rule checklist, glowing strength bar.
+-->
+
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<section class="auth-wrapper" id="register-section">
+    <div class="auth-card" id="register-card">
+
+        <!-- ── Card Header ───────────────────────────────────── -->
+        <div class="auth-header">
+            <span class="auth-icon" aria-hidden="true"><i data-lucide="shield"></i></span>
+            <h1 class="auth-title">
+                <span class="accent">Create</span> Account
+            </h1>
+            <p class="auth-subtitle"> Secure registration — credentials hashed &amp; never stored plain</p>
+        </div>
+
+        <!-- Decorative divider -->
+        <div class="auth-divider">── registration form ──</div>
+
+        <!-- ── Registration Form ──────────────────────────────── -->
+        <form class="auth-form" id="register-form" method="POST" action="{{ url_for('register') }}" novalidate>
+
+            <!-- ─ Username ─ -->
+            <div class="form-group" id="group-username">
+                <label class="form-label" for="username">
+                    Username
+                    <span id="username-status" style="margin-left: 10px; font-size: 0.8rem; font-weight: bold;"></span>
+                </label>
+                <div class="input-icon-wrap has-left-icon">
+                    <input class="form-input" type="text" id="username" name="username"
+                        placeholder="choose_your_username" autocomplete="username" required spellcheck="false"
+                        maxlength="64" />
+                    <span class="input-icon" aria-hidden="true"><i data-lucide="user"></i></span>
+                </div>
+            </div>
+
+            <!-- ─ Password ─ -->
+            <div class="form-group" id="group-password">
+                <label class="form-label" for="password">
+                    Password
+                </label>
+                <div class="input-icon-wrap has-left-icon">
+                    <input class="form-input" type="password" id="password" name="password"
+                        placeholder="create a strong password" autocomplete="new-password" required />
+                    <span class="input-icon" aria-hidden="true"><i data-lucide="key"></i></span>
+                    <button type="button" class="password-toggle" onclick="togglePassword('password', this)" aria-label="Toggle password visibility">
+                        <i data-lucide="eye"></i>
+                    </button>
+                </div>
+
+                <!--
+                    Strength Bar — 3 segments lit by password_meter.js
+                    Colours: red (weak) / yellow (medium) / green (strong)
+                -->
+                <div class="strength-bar-wrap" id="strength-bar" aria-label="Password strength">
+                    <div class="strength-seg" id="strength-seg-1"></div>
+                    <div class="strength-seg" id="strength-seg-2"></div>
+                    <div class="strength-seg" id="strength-seg-3"></div>
+                </div>
+
+                <!-- Strength text label -->
+                <div class="strength-label" id="strength-label">
+                    Strength:&nbsp;<span class="strength-text" id="strength-text"></span>
+                </div>
+
+                <!--
+                    Rules checklist — 2-column grid.
+                    data-rule attributes match PASSWORD_RULES[].id in password_meter.js.
+                    JS toggles class "met" / "unmet" and swaps the icon text.
+                -->
+                <ul class="rules-list" id="password-rules" role="list" aria-label="Password requirements">
+                    <li class="rule-item unmet" data-rule="lowercase" id="rule-lowercase">
+                        <span class="rule-icon" aria-hidden="true">✘</span>
+                        <span class="rule-text">Lowercase letter</span>
+                    </li>
+                    <li class="rule-item unmet" data-rule="uppercase" id="rule-uppercase">
+                        <span class="rule-icon" aria-hidden="true">✘</span>
+                        <span class="rule-text">Uppercase letter</span>
+                    </li>
+                    <li class="rule-item unmet" data-rule="digit" id="rule-digit">
+                        <span class="rule-icon" aria-hidden="true">✘</span>
+                        <span class="rule-text">Digit (0–9)</span>
+                    </li>
+                    <li class="rule-item unmet" data-rule="special" id="rule-special">
+                        <span class="rule-icon" aria-hidden="true">✘</span>
+                        <span class="rule-text">Special character</span>
+                    </li>
+                    <li class="rule-item unmet" data-rule="length" id="rule-length">
+                        <span class="rule-icon" aria-hidden="true">✘</span>
+                        <span class="rule-text">Min 12 characters</span>
+                    </li>
+                </ul>
+            </div><!-- /#group-password -->
+
+            <!-- ─ Confirm Password ─ -->
+            <div class="form-group" id="group-confirm">
+                <label class="form-label" for="confirm_password">
+                    Confirm Password
+                </label>
+                <div class="input-icon-wrap has-left-icon">
+                    <input class="form-input" type="password" id="confirm_password" name="confirm_password"
+                        placeholder="re-enter your password" autocomplete="new-password" required />
+                    <span class="input-icon" aria-hidden="true"><i data-lucide="check"></i></span>
+                    <button type="button" class="password-toggle" onclick="togglePassword('confirm_password', this)" aria-label="Toggle password visibility">
+                        <i data-lucide="eye"></i>
+                    </button>
+                </div>
+                <!--
+                    Match indicator — updated in real time by password_meter.js.
+                    Shows green ✔ match / red ✘ mismatch as user types.
+                -->
+                <div class="match-indicator" id="match-indicator" aria-live="polite"></div>
+            </div>
+
+            <!-- ─ Submit ─ -->
+            <button class="btn btn--primary btn--submit" type="submit" id="register-submit-btn">
+                <i data-lucide="zap" style="width: 18px; height: 18px; margin-right: 0.5rem; display: inline-block; vertical-align: text-bottom;"></i> Create Secure Account
+                <div class="spinner"></div>
+            </button>
+
+        </form><!-- /#register-form -->
+
+        <!-- Security proof line -->
+        <p class="auth-subtitle text-center mt-1" style="font-size:0.72rem; line-height:1.8;">
+            🔐 PBKDF2-HMAC-SHA256 · 310K iterations · Unique salt · Server pepper
+        </p>
+
+        <!-- Redirect to login -->
+        <p class="auth-redirect">
+            Already have an account?
+            <a href="{{ url_for('login') }}" id="goto-login-link">Sign in here →</a>
+        </p>
+
+    </div><!-- /.auth-card -->
+</section>
+{% endblock %}
+
+{% block scripts %}
+<!-- Load real-time password strength meter -->
+<script src="{{ url_for('static', filename='js/password_meter.js') }}"></script>
+<script>
+    document.getElementById('register-form').addEventListener('submit', function () {
+        document.getElementById('register-submit-btn').classList.add('loading');
+    });
+
+    function togglePassword(inputId, btn) {
+        const input = document.getElementById(inputId);
+        // Find the icon element whether it's an <i> (before lucide runs)
+        // or an <svg> (after lucide.createIcons replaced it).
+        let icon = btn.querySelector('[data-lucide]');
+        if (!icon) {
+            // Fallback: try to find any <svg> or <i> inside the button
+            icon = btn.querySelector('svg, i');
+        }
+
+        if (input.type === 'password') {
+            input.type = 'text';
+            if (icon) icon.setAttribute('data-lucide', 'eye-off');
+        } else {
+            input.type = 'password';
+            if (icon) icon.setAttribute('data-lucide', 'eye');
+        }
+
+        // Re-create lucide icons so the changed data-lucide takes effect.
+        if (window.lucide && typeof lucide.createIcons === 'function') {
+            lucide.createIcons();
+        }
+    }
+
+    // Real-Time Username Check
+    const usernameInput = document.getElementById('username');
+    const usernameStatus = document.getElementById('username-status');
+    let debounceTimer;
+
+    usernameInput.addEventListener('input', function() {
+        clearTimeout(debounceTimer);
+        const val = this.value.trim();
+        
+        if (val.length === 0) {
+            usernameStatus.textContent = '';
+            return;
+        }
+
+        debounceTimer = setTimeout(() => {
+            fetch(`/check_username?username=${encodeURIComponent(val)}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.available) {
+                        usernameStatus.innerHTML = '<span style="color: var(--clr-success);">✔ Available</span>';
+                    } else {
+                        usernameStatus.innerHTML = '<span style="color: var(--clr-danger);">✘ Taken</span>';
+                    }
+                })
+                .catch(err => console.error(err));
+        }, 500); // 500ms debounce
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,5 @@
+# requirements.txt
+# Dependencies for the Secure Auth System
+# Install with: pip install -r requirements.txt
+
+Flask>=3.0.0

@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+<!--
+    dashboard.html — Protected User Dashboard
+    Extends base.html. Only accessible when session["username"] is set.
+    If a user tries to access /dashboard without being logged in,
+    Flask redirects them to /login (enforced in app.py).
+
+    Shows:
+      - Welcome banner with the logged-in username
+      - Security info cards
+      - Security audit table explaining what protections are in place
+      - Logout button
+-->
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<section class="dashboard-wrapper" id="dashboard-section">
+
+    <!-- ── Welcome Banner ──────────────────────────────────────────── -->
+    <div class="dashboard-banner" id="dashboard-banner">
+
+        <!-- Avatar circle with the user's first initial -->
+        <div class="dashboard-avatar" id="dashboard-avatar" aria-hidden="true">
+            {{ username[0].upper() }}
+        </div>
+
+        <div class="dashboard-info">
+            <p class="dashboard-greeting"> Access Granted — Welcome Back</p>
+            <div class="dashboard-username" id="dashboard-username">{{ username }}</div>
+            <div class="dashboard-status">
+                <span class="status-dot" aria-hidden="true"></span>
+                Session active &mdash; authenticated
+            </div>
+        </div>
+
+        <!-- Logout button in the top-right of the banner -->
+        <a
+            href="{{ url_for('logout') }}"
+            class="btn btn--danger"
+            id="logout-btn"
+            title="End your session and return to the login page"
+        >
+            <i data-lucide="power" style="width: 18px; height: 18px; margin-right: 0.5rem; display: inline-block; vertical-align: text-bottom;"></i> Logout
+        </a>
+
+    </div><!-- /.dashboard-banner -->
+
+    <!-- ── Security Info Cards ─────────────────────────────────────── -->
+    <!--
+        These cards give the user a quick overview of the security
+        properties protecting their account.
+    -->
+    <div class="dashboard-grid" id="dashboard-grid">
+
+        <div class="info-card" id="card-algorithm">
+            <div class="info-card-icon"><i data-lucide="lock"></i></div>
+            <div class="info-card-title">Hash Algorithm</div>
+            <div class="info-card-value">
+                <span class="accent">PBKDF2-HMAC-SHA256</span>
+            </div>
+        </div>
+
+        <div class="info-card" id="card-iterations">
+            <div class="info-card-icon"><i data-lucide="repeat"></i></div>
+            <div class="info-card-title">Iterations</div>
+            <div class="info-card-value">
+                <span class="accent">310,000</span>
+                &nbsp;rounds
+            </div>
+        </div>
+
+        <div class="info-card" id="card-salt">
+            <div class="info-card-icon"><i data-lucide="database"></i></div>
+            <div class="info-card-title">Salt</div>
+            <div class="info-card-value">
+                <span class="success">✔ Unique per account</span><br/>
+                <span style="font-size:0.78rem;color:var(--clr-text-muted);">256-bit random (secrets.token_hex)</span>
+            </div>
+        </div>
+
+        <div class="info-card" id="card-pepper">
+            <div class="info-card-icon"><i data-lucide="shield-alert"></i></div>
+            <div class="info-card-title">Server Pepper</div>
+            <div class="info-card-value">
+                <span class="success">✔ Applied &amp; never stored</span><br/>
+                <span style="font-size:0.78rem;color:var(--clr-text-muted);">Lives only in app.py</span>
+            </div>
+        </div>
+
+        <div class="info-card" id="card-timing">
+            <div class="info-card-icon"><i data-lucide="clock"></i></div>
+            <div class="info-card-title">Timing Safety</div>
+            <div class="info-card-value">
+                <span class="success">✔ secrets.compare_digest</span><br/>
+                <span style="font-size:0.78rem;color:var(--clr-text-muted);">Prevents timing side-channel</span>
+            </div>
+        </div>
+
+        <div class="info-card" id="card-storage">
+            <div class="info-card-icon"><i data-lucide="server"></i></div>
+            <div class="info-card-title">DB Storage</div>
+            <div class="info-card-value">
+                <span class="success">✔ Hash + Salt only</span><br/>
+                <span style="font-size:0.78rem;color:var(--clr-text-muted);">Plain text never persisted</span>
+            </div>
+        </div>
+
+    </div><!-- /.dashboard-grid -->
+
+    <!-- ── Security Audit Table ────────────────────────────────────── -->
+    <!--
+        A detailed table for the cybersecurity audit showing what attack
+        vectors are mitigated and how.
+    -->
+    <p class="section-title" id="audit-title">Security Audit</p>
+
+    <table class="security-table" id="security-audit-table">
+        <thead>
+            <tr>
+                <th scope="col">Attack Vector</th>
+                <th scope="col">Mitigation</th>
+                <th scope="col">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr id="audit-brute-force">
+                <td>Brute-Force / Dictionary Attack</td>
+                <td>PBKDF2 with 310,000 SHA-256 iterations makes each guess expensive</td>
+                <td><span class="badge badge--green">✔ Mitigated</span></td>
+            </tr>
+            <tr id="audit-rainbow">
+                <td>Rainbow Table Attack</td>
+                <td>Unique 256-bit random salt per user invalidates pre-computed tables</td>
+                <td><span class="badge badge--green">✔ Mitigated</span></td>
+            </tr>
+            <tr id="audit-db-leak">
+                <td>Database Leak</td>
+                <td>Pepper (stored only in source code) is unknown to attacker even with full DB dump</td>
+                <td><span class="badge badge--green">✔ Mitigated</span></td>
+            </tr>
+            <tr id="audit-plain-text">
+                <td>Plain-Text Password Storage</td>
+                <td>Only username, password_hash, and salt are persisted — never the password</td>
+                <td><span class="badge badge--green">✔ Mitigated</span></td>
+            </tr>
+            <tr id="audit-timing">
+                <td>Timing Side-Channel Attack</td>
+                <td>secrets.compare_digest() performs a constant-time hash comparison</td>
+                <td><span class="badge badge--green">✔ Mitigated</span></td>
+            </tr>
+            <tr id="audit-enumeration">
+                <td>Username Enumeration</td>
+                <td>Login always returns a generic "Invalid username or password" message</td>
+                <td><span class="badge badge--green">✔ Mitigated</span></td>
+            </tr>
+            <tr id="audit-weak-pw">
+                <td>Weak Password Acceptance</td>
+                <td>Server-side strength check rejects passwords meeting fewer than 3 of 5 rules</td>
+                <td><span class="badge badge--green">✔ Mitigated</span></td>
+            </tr>
+            <tr id="audit-session">
+                <td>Session Hijacking</td>
+                <td>Flask sessions signed with a 256-bit secret_key; cleared on logout</td>
+                <td><span class="badge badge--blue">⚡ Managed</span></td>
+            </tr>
+        </tbody>
+    </table>
+
+</section><!-- /.dashboard-wrapper -->
+{% endblock %}
